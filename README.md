@@ -1,5 +1,13 @@
 # photo-library
 
+> **Turn a folder of photos into a queryable, local-first data index — not just another gallery.**
+
+`photo-library` builds a **structured index on top of your photos** instead of leaving them as an unsearchable pile of files. For every image it records a rich signal set — blake3 content hash (exact dedup), perceptual hash (near-duplicate detection), EXIF (camera, lens, GPS, capture time, dimensions), visual attributes (dominant color, sharpness), and an auto-assigned category — stored in a SQLite index you fully own.
+
+Everything runs locally: no cloud upload, no third-party training, no vendor lock-in. The index is decoupled from the file tree, so re-scans are incremental and your originals are never touched.
+
+**Why it's different from a cloud photo app:** it's a private, extensible *data layer* you control (a clean REST API over the index), not a closed viewer that ships your photos off to someone else's servers.
+
 A local image **scanning, classification, deduplication, and statistics** service for a personal photo library. It reuses the `rag-task-service` framework (axum + tokio-rusqlite + env-based config + middleware, with per-IP rate limiting and optional API-key auth).
 
 ## Features
