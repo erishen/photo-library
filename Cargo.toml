@@ -1,0 +1,26 @@
+[package]
+name = "photo-library"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+axum = { version = "0.8", features = ["multipart"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "sync", "fs", "time"] }
+tokio-rusqlite = "0.7"
+rusqlite = { version = "0.37", features = ["bundled"] }
+thiserror = "2"
+governor = "0.8"
+dotenvy = "0.15"
+walkdir = "2"
+blake3 = "1"
+imagesize = "0.13"
+kamadak-exif = "0.6"
+chrono = "0.4"
+mime_guess = "2"
+futures = "0.3"
+image = "0.25"
+
+[dev-dependencies]
+tempfile = "3"
