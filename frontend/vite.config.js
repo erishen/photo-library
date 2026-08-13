@@ -32,9 +32,15 @@ loadParentEnv(resolve(__dirname, "../.env"));
 
 const backendUrl = process.env.BACKEND_URL ?? "http://127.0.0.1:3100";
 const apiKey = process.env.API_KEY;
+// 把同一个 API_KEY 注入构建产物（__VL_API_KEY__），让生产模式(make start，Rust 托管 dist)
+// 下的前端也能在请求里带上 x-api-key；dev 代理已单独注入，这里不影响它。
+const apiKeyDefine = JSON.stringify(apiKey ?? "");
 
 export default defineConfig({
   plugins: [react()],
+  define: {
+    __VL_API_KEY__: apiKeyDefine,
+  },
   server: {
     host: "127.0.0.1",
     port: 5173,

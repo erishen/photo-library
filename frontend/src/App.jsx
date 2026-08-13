@@ -43,6 +43,10 @@ const scanStatusClass = {
 
 const API = import.meta.env.VITE_API_BASE ?? "";
 
+// 构建时由 vite.config.js 通过 define 注入（取自根目录 .env 的 API_KEY）。
+// 后端设了 API_KEY 时，前端所有 /api 请求附带 x-api-key；留空则本地免鉴权。
+const API_KEY = __VL_API_KEY__;
+
 // 429 是瞬时限流（per-IP 令牌桶）。本地轮询/取消偶发 429 时应自动退避重试，
 // 而不是立刻把「请求失败（429）」抛给 UI（否则连「取消」按钮都会被 429 卡住报错）。
 async function request(path, options = {}, attempt = 0) {
@@ -50,6 +54,7 @@ async function request(path, options = {}, attempt = 0) {
     ...options,
     headers: {
       ...(options.body ? { "content-type": "application/json" } : {}),
+      ...(API_KEY ? { "x-api-key": API_KEY } : {}),
       ...options.headers
     }
   });
