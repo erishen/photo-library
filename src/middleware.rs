@@ -21,10 +21,14 @@ pub(crate) async fn rate_limit(
     request: Request,
     next: Next,
 ) -> Result<Response, StatusCode> {
-    state
-        .rate_limiter
-        .check_key(&addr.ip())
-        .map_err(|_| StatusCode::TOO_MANY_REQUESTS)?;
+    // 本地回环（127.0.0.1 / ::1）是工具自身，豁免限流以免单用户本地使用被自我限流 429；
+    // 远程客户端（含暴露到局域网的访问）仍受令牌桶约束，防爬取/防暴力不变。
+    if !addr.ip().is_loopback() {
+        state
+            .rate_limiter
+            .check_key(&addr.ip())
+            .map_err(|_| StatusCode::TOO_MANY_REQUESTS)?;
+    }
     Ok(next.run(request).await)
 }
 
@@ -48,10 +52,13 @@ pub(crate) async fn rate_limit_file(
     if is_thumb {
         return Ok(next.run(request).await);
     }
-    state
-        .rate_limiter
-        .check_key(&addr.ip())
-        .map_err(|_| StatusCode::TOO_MANY_REQUESTS)?;
+    // 本地回环豁免（见 rate_limit 注释）；其余仍受令牌桶约束
+    if !addr.ip().is_loopback() {
+        state
+            .rate_limiter
+            .check_key(&addr.ip())
+            .map_err(|_| StatusCode::TOO_MANY_REQUESTS)?;
+    }
     Ok(next.run(request).await)
 }
 

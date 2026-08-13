@@ -43,7 +43,9 @@ const scanStatusClass = {
 
 const API = import.meta.env.VITE_API_BASE ?? "";
 
-async function request(path, options = {}) {
+// 429 是瞬时限流（per-IP 令牌桶）。本地轮询/取消偶发 429 时应自动退避重试，
+// 而不是立刻把「请求失败（429）」抛给 UI（否则连「取消」按钮都会被 429 卡住报错）。
+async function request(path, options = {}, attempt = 0) {
   const response = await fetch(`${API}${path}`, {
     ...options,
     headers: {
@@ -52,9 +54,17 @@ async function request(path, options = {}) {
     }
   });
   if (response.status === 204) return null;
+  if (response.status === 429 && attempt < 3) {
+    const wait = Math.min(1600, 400 * 2 ** attempt); // 400/800/1600ms 指数退避
+    await new Promise((r) => setTimeout(r, wait));
+    return request(path, options, attempt + 1);
+  }
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
-    const error = new Error(payload?.message ?? `请求失败（${response.status}）`);
+    const base = payload?.message ?? `请求失败（${response.status}）`;
+    const error = new Error(
+      response.status === 429 ? `${base}：请求过于频繁，已重试仍失败，请稍后再试` : base
+    );
     error.status = response.status;
     throw error;
   }
