@@ -389,10 +389,7 @@ impl AppState {
         if self.active_scans.lock().await.contains_key(&id) {
             self.active_scans.lock().await.remove(&id);
         }
-        let removed_images = self
-            .store
-            .delete_scan_with_images(id, &task.root)
-            .await?;
+        let removed_images = self.store.delete_scan_with_images(id, &task.root).await?;
         Ok(DeleteScanResult {
             scan_id: id,
             root: task.root,
@@ -746,7 +743,10 @@ impl ImageStore {
                 "SELECT relative_path, size_bytes, mtime FROM images WHERE base_path = ?1",
             )?;
             let rows = stmt.query_map(rusqlite::params![base_path], |r| {
-                Ok((r.get::<_, String>(0)?, (r.get::<_, u64>(1)?, r.get::<_, i64>(2)?)))
+                Ok((
+                    r.get::<_, String>(0)?,
+                    (r.get::<_, u64>(1)?, r.get::<_, i64>(2)?),
+                ))
             })?;
             let mut map = HashMap::new();
             for row in rows {
@@ -863,8 +863,12 @@ impl ImageStore {
             "area_asc" => "COALESCE(width * height, 0) ASC",
             // 宽高比一致的图相邻（ROUND 到 0.01 作为分组键），组内按面积排。
             // NULL 尺寸（无法解码的图）排最后。
-            "ratio_group_desc" => "CASE WHEN width IS NULL OR height IS NULL THEN 1 ELSE 0 END ASC, ROUND(width * 1.0 / NULLIF(height, 0), 2) ASC, COALESCE(width * height, 0) DESC",
-            "ratio_group_asc" => "CASE WHEN width IS NULL OR height IS NULL THEN 1 ELSE 0 END ASC, ROUND(width * 1.0 / NULLIF(height, 0), 2) ASC, COALESCE(width * height, 0) ASC",
+            "ratio_group_desc" => {
+                "CASE WHEN width IS NULL OR height IS NULL THEN 1 ELSE 0 END ASC, ROUND(width * 1.0 / NULLIF(height, 0), 2) ASC, COALESCE(width * height, 0) DESC"
+            }
+            "ratio_group_asc" => {
+                "CASE WHEN width IS NULL OR height IS NULL THEN 1 ELSE 0 END ASC, ROUND(width * 1.0 / NULLIF(height, 0), 2) ASC, COALESCE(width * height, 0) ASC"
+            }
             _ => "id DESC",
         };
         let sort = order_by.to_owned();
@@ -953,7 +957,9 @@ impl ImageStore {
                 "SELECT base_path, COUNT(*) FROM images GROUP BY base_path ORDER BY base_path",
             )?;
             let rows = stmt
-                .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)? as usize)))?
+                .query_map([], |r| {
+                    Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)? as usize))
+                })?
                 .collect::<Result<Vec<(String, usize)>, _>>()?;
             Ok(rows)
         })
@@ -1567,15 +1573,8 @@ fn similar_groups(pairs: &[(i64, String)]) -> Vec<Vec<usize>> {
     for i in 0..n {
         groups.entry(find(&mut parent, i)).or_default().push(i);
     }
-    let mut out: Vec<Vec<usize>> = groups
-        .into_values()
-        .filter(|g| g.len() >= 2)
-        .collect();
-    out.sort_by(|a, b| {
-        b.len()
-            .cmp(&a.len())
-            .then_with(|| a[0].cmp(&b[0]))
-    });
+    let mut out: Vec<Vec<usize>> = groups.into_values().filter(|g| g.len() >= 2).collect();
+    out.sort_by(|a, b| b.len().cmp(&a.len()).then_with(|| a[0].cmp(&b[0])));
     out
 }
 
@@ -1804,14 +1803,8 @@ mod tests {
     #[test]
     fn does_not_group_when_hamming_above_threshold() {
         // 汉明距离 5（> SIMILAR_HAMMING=4）不应成组，即使内容哈希不同。
-        let pairs: Vec<(i64, String)> = vec![
-            (0, "x".to_string()),
-            (0b11111, "y".to_string()),
-        ];
-        assert!(
-            similar_groups(&pairs).is_empty(),
-            "汉明距离 > 阈值不应成组"
-        );
+        let pairs: Vec<(i64, String)> = vec![(0, "x".to_string()), (0b11111, "y".to_string())];
+        assert!(similar_groups(&pairs).is_empty(), "汉明距离 > 阈值不应成组");
     }
 
     #[test]

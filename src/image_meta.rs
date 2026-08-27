@@ -70,11 +70,7 @@ fn read_exif(path: &Path) -> (Option<i64>, Option<String>, Option<f64>, Option<f
             } else {
                 let s = field.display_value().to_string();
                 let s = s.trim_matches('"').trim().to_string();
-                if s.is_empty() {
-                    None
-                } else {
-                    Some(s)
-                }
+                if s.is_empty() { None } else { Some(s) }
             }
         })
         .filter(|s| !s.is_empty() && s != "N/A");
@@ -121,7 +117,12 @@ fn read_gps(exif: &exif::Exif) -> (Option<f64>, Option<f64>) {
     }
     (
         coord(exif, exif::Tag::GPSLatitude, exif::Tag::GPSLatitudeRef, "S"),
-        coord(exif, exif::Tag::GPSLongitude, exif::Tag::GPSLongitudeRef, "W"),
+        coord(
+            exif,
+            exif::Tag::GPSLongitude,
+            exif::Tag::GPSLongitudeRef,
+            "W",
+        ),
     )
 }
 

@@ -53,7 +53,9 @@ pub(crate) fn analyze(
 
 /// 平均哈希（aHash）：缩到 8×8 灰度，逐像素与均值比较生成 64bit。
 pub(crate) fn compute_phash(img: &DynamicImage) -> Option<i64> {
-    let gray = img.resize_exact(8, 8, image::imageops::FilterType::Lanczos3).to_luma8();
+    let gray = img
+        .resize_exact(8, 8, image::imageops::FilterType::Lanczos3)
+        .to_luma8();
     let pixels: Vec<u32> = gray.iter().map(|v| *v as u32).collect();
     let mean = pixels.iter().sum::<u32>() / pixels.len() as u32;
     let mut hash = 0u64;
@@ -75,7 +77,9 @@ pub(crate) fn hamming_distance(a: i64, b: i64) -> u32 {
 /// （最锐的 8K 原图也仅 ~2500~3100）。因此「疑似模糊」的判定阈值（见 `stats()` 中的
 /// `sharpness < 1000`）应取真实量级下限，而非更高值，否则会把绝大多数清晰图误判为模糊。
 pub(crate) fn compute_sharpness(img: &DynamicImage) -> Option<f64> {
-    let gray = img.resize_exact(128, 128, image::imageops::FilterType::Lanczos3).to_luma8();
+    let gray = img
+        .resize_exact(128, 128, image::imageops::FilterType::Lanczos3)
+        .to_luma8();
     let (w, h) = gray.dimensions();
     let get = |x: u32, y: u32| gray.get_pixel(x.min(w - 1), y.min(h - 1)).0[0] as f64;
     let mut energy = 0.0;
@@ -94,7 +98,9 @@ pub(crate) fn compute_sharpness(img: &DynamicImage) -> Option<f64> {
 
 /// 找 32×32 降采样后占比最高的颜色 bucket。
 pub(crate) fn dominant_color(img: &DynamicImage) -> Option<String> {
-    let small = img.resize_exact(32, 32, image::imageops::FilterType::Triangle).to_rgb8();
+    let small = img
+        .resize_exact(32, 32, image::imageops::FilterType::Triangle)
+        .to_rgb8();
     let mut counts: HashMap<&'static str, u32> = HashMap::new();
     for pixel in small.pixels() {
         let [r, g, b] = pixel.0;
@@ -127,7 +133,9 @@ fn color_bucket(r: u8, g: u8, b: u8) -> &'static str {
             (r as f32 - g as f32) / c + 4.0
         };
         h *= 60.0;
-        if h < 0.0 { h += 360.0; }
+        if h < 0.0 {
+            h += 360.0;
+        }
         h
     };
     match hue {

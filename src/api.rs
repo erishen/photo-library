@@ -129,8 +129,9 @@ async fn resolve_scan_folder(
 ) -> Json<ResolveScanFolderResult> {
     let name = body.name.clone();
     let lib = state.config.library_root.clone();
-    let path =
-        tokio::task::spawn_blocking(move || resolve_folder_name(&name, &lib)).await.unwrap_or(None);
+    let path = tokio::task::spawn_blocking(move || resolve_folder_name(&name, &lib))
+        .await
+        .unwrap_or(None);
     Json(ResolveScanFolderResult {
         path: path.map(|p| p.to_string_lossy().to_string()),
     })
@@ -268,9 +269,7 @@ async fn list_images(
 }
 
 /// 列出所有扫描根目录（base_path）及其图片数量。
-async fn list_roots(
-    State(state): State<AppState>,
-) -> Result<Json<RootsResponse>, ApiError> {
+async fn list_roots(State(state): State<AppState>) -> Result<Json<RootsResponse>, ApiError> {
     let rows = state.list_roots().await?;
     let roots = rows
         .into_iter()
@@ -475,7 +474,9 @@ async fn similar_confirm(
     Path(group_id): Path<u64>,
     Json(request): Json<DecideKeepRequest>,
 ) -> Result<Json<CleanupResult>, ApiError> {
-    let affected = state.decide_similar(group_id, Some(request.keep_id)).await?;
+    let affected = state
+        .decide_similar(group_id, Some(request.keep_id))
+        .await?;
     Ok(Json(CleanupResult {
         removed_images: affected,
     }))
@@ -492,9 +493,7 @@ async fn similar_dismiss(
 }
 
 /// 应用人工决策：仅删除被标记为 `remove` 的索引（磁盘文件不动）。
-async fn cleanup_decisions(
-    State(state): State<AppState>,
-) -> Result<Json<CleanupResult>, ApiError> {
+async fn cleanup_decisions(State(state): State<AppState>) -> Result<Json<CleanupResult>, ApiError> {
     Ok(Json(state.apply_decisions().await?))
 }
 
