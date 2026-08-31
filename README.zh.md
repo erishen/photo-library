@@ -167,3 +167,6 @@ src/
 ├── thumb.rs        # JPEG 缩略图生成
 └── organizer.rs    # 分类启发式 + 整理计划构建与执行
 ```
+
+## 相关文章
+- [本地照片索引：4 个设计决策，把"文件堆"变成可查询的数据集](https://erishen.cn/photo_library-zh/)

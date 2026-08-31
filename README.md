@@ -167,3 +167,6 @@ src/
 ├── thumb.rs        # JPEG thumbnail generation
 └── organizer.rs    # classification heuristics + organize plan build/apply
 ```
+
+## Related Articles
+- [Local Photo Indexing: 4 Design Decisions That Turn a File Pile into a Queryable Dataset](https://erishen.cn/photo_library-en/)
