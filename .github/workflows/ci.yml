@@ -18,7 +18,12 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5
-      - uses: dtolnay/rust-toolchain@stable
+      # 编译器版本钉死（对应 rustc 1.98.1），不再跟 @stable 浮动。此前 @stable 一路
+      # 漂到 1.101.0，clippy 新增 lint 让 `clippy -D warnings` 直接红灯（collapsible_if
+      # / doc_lazy_continuation / unnecessary_sort_by / …），而代码本身没有问题。
+      # 升级是有意动作：改这一行的 sha 与注释版本号，本地 rustup 装同版本后跑
+      # make check / make lint / make test，再提交。
+      - uses: dtolnay/rust-toolchain@7b25afce168f9439cf99dd4cfba0408820bf4d63  # 1.98.1
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
