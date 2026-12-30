@@ -1,2 +1,5 @@
 allowBuilds:
-  esbuild: set this to true or false
+  esbuild: true
+overrides:
+  semver: 6.3.2
+  source-map-js: 1.3.0
