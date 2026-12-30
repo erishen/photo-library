@@ -66,13 +66,13 @@ fn list_volumes() -> Vec<VolumeInfo> {
         }
     }
     // 用户主目录所在卷（本机磁盘），避免与已列出的卷重复。
-    if let Ok(home) = std::env::var("HOME") {
-        if !vols.iter().any(|v| v.path == home) {
-            vols.push(VolumeInfo {
-                path: home,
-                label: "Home".to_string(),
-            });
-        }
+    if let Ok(home) = std::env::var("HOME")
+        && !vols.iter().any(|v| v.path == home)
+    {
+        vols.push(VolumeInfo {
+            path: home,
+            label: "Home".to_string(),
+        });
     }
     vols
 }

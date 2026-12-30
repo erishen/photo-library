@@ -1321,6 +1321,7 @@ impl ImageStore {
     /// 按内容哈希组做人工决策：
     /// - `keep_id = Some(id)`：该组内 `id` 标 `keep`，其余标 `remove`；
     /// - `keep_id = None`：整组标 `keep`（视为非重复，全部保留）。
+    ///
     /// 返回被更新的行数。
     pub(crate) async fn decide_duplicate(
         &self,
@@ -1355,7 +1356,7 @@ impl ImageStore {
                     rusqlite::params![hash],
                 )?,
             };
-            Ok(affected as usize)
+            Ok(affected)
         })
         .await
         .map_err(map_tokio_err)
@@ -1366,7 +1367,7 @@ impl ImageStore {
         let conn = self.conn.clone();
         conn.call(move |c| {
             let removed = c.execute("DELETE FROM images WHERE disposition = 'remove'", [])?;
-            Ok(removed as usize)
+            Ok(removed)
         })
         .await
         .map_err(map_tokio_err)
@@ -1451,6 +1452,7 @@ impl ImageStore {
     /// 按相似组 `group_id`（组内最小成员 id）做人工决策：
     /// - `keep_id = Some(id)`：该组内 `id` 标 `keep`，其余标 `remove`；
     /// - `keep_id = None`：整组标 `keep`（视为非重复，全部保留）。
+    ///
     /// 返回被更新的行数。
     pub(crate) async fn decide_similar(
         &self,
@@ -1501,7 +1503,7 @@ impl ImageStore {
                     [],
                 )?,
             };
-            Ok(affected as usize)
+            Ok(affected)
         })
         .await
         .map_err(map_tokio_err)
